@@ -1,0 +1,93 @@
+// Writes the bear case. The LLM (optional) only sees the evidence and flags, and its
+// draft is accepted only if the validator finds no unfetched numbers. Otherwise a
+// template built from the same flags is used.
+import Anthropic from "@anthropic-ai/sdk";
+import type { Band, Evidence, Flag, Narrative } from "./types.ts";
+import { validateNarrative } from "./validate.ts";
+
+export function allowedExtras(flags: Flag[], score: number): string[] {
+  return [String(score), "100", ...flags.flatMap((f) => [f.threshold, f.title, f.detail])];
+}
+
+export function templateNarrative(flags: Flag[], evidence: Evidence[]): string {
+  if (flags.length === 0) {
+    const cite = evidence.slice(0, 3).map((e) => `[${e.id}]`).join("");
+    return `None of my bear-case rules fired on the data I fetched ${cite}. That is not a buy signal: it only means the obvious traps are not visible in this data.`;
+  }
+  return flags
+    .map((f) => `${f.detail.replace(/\.$/, "")} ${f.evidence.map((id) => `[${id}]`).join("")}.`)
+    .join(" ");
+}
+
+export function headlineFor(band: Band, symbol: string, flags: Flag[]): string {
+  if (band === "Stay away") return `Stay away from ${symbol}: ${flags[0]?.title.toLowerCase() ?? "too many red flags"}.`;
+  if (band === "Serious doubts") return `Serious doubts about ${symbol}: ${flags[0]?.title.toLowerCase() ?? "several red flags"}.`;
+  return `I couldn't build a strong bear case for ${symbol}, which is not a buy signal.`;
+}
+
+const SYSTEM = `You are Skeptic, a crypto agent that never recommends buying anything.
+You argue the bear case for a Solana token using ONLY the evidence provided.
+Rules:
+- Write 3 to 5 sentences of plain prose. No headings, no lists, no markdown.
+- Every sentence must end with one or more citations like [E3] pointing to the evidence ids you used.
+- Only use numbers exactly as written in the "display" fields of the evidence. Never compute, round, convert or invent numbers. Do not write any other digits.
+- Never recommend buying, never predict a price, never say a token is safe.
+- Be direct and specific, like a sharp friend talking someone out of FOMO.`;
+
+export async function writeNarrative(input: {
+  symbol: string;
+  score: number;
+  band: Band;
+  flags: Flag[];
+  evidence: Evidence[];
+  tamper?: boolean; // demo only: plant a fabricated number to show the validator rejecting it
+}): Promise<Narrative> {
+  const { flags, evidence, score } = input;
+  const extras = allowedExtras(flags, score);
+  const template = templateNarrative(flags, evidence);
+
+  let draft: string | null = null;
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (key && flags.length > 0) {
+    try {
+      const client = new Anthropic({ apiKey: key });
+      const msg = await client.messages.create({
+        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
+        max_tokens: 600,
+        system: SYSTEM,
+        messages: [
+          {
+            role: "user",
+            content: JSON.stringify({
+              token: input.symbol,
+              skeptic_score: score,
+              band: input.band,
+              flags: flags.map((f) => ({ title: f.title, detail: f.detail, evidence: f.evidence })),
+              evidence: evidence.map((e) => ({ id: e.id, label: e.label, display: e.display })),
+            }),
+          },
+        ],
+      });
+      draft = msg.content
+        .map((b) => (b.type === "text" ? b.text : ""))
+        .join("")
+        .trim();
+    } catch (e) {
+      console.error("LLM narrative failed, using template:", (e as Error).message);
+    }
+  }
+
+  if (input.tamper) {
+    const base = draft ?? template;
+    const cite = flags[0]?.evidence[0] ?? evidence[0]?.id ?? "E1";
+    draft = `${base} Insiders quietly hold 87.3% of the supply [${cite}].`;
+  }
+
+  if (draft) {
+    const validation = validateNarrative(draft, evidence, extras);
+    if (validation.ok) return { source: "llm", text: draft, validation };
+    // Draft rejected: keep it (and why) for transparency, show the template instead.
+    return { source: "template", text: template, validation: { ok: false, problems: validation.problems }, rejectedLlmText: draft };
+  }
+  return { source: "template", text: template, validation: validateNarrative(template, evidence, extras) };
+}

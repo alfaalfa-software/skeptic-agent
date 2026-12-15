@@ -1,0 +1,29 @@
+{
+  "name": "skeptic-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Skeptic: the crypto agent that never says buy. Bear cases for trending Solana tokens from CoinGecko onchain data, stamped on Solana.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "keygen": "node scripts/keygen.mjs",
+    "airdrop": "node scripts/airdrop.mjs",
+    "scan": "node scripts/scan.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
