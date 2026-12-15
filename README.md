@@ -67,7 +67,9 @@ The optional LLM (Claude, via `ANTHROPIC_API_KEY`) only receives the evidence li
 - every sentence with a number cites an evidence id, and every cited id exists,
 - there is no buy-side language.
 
-Otherwise the page falls back to a template built from the same flags, and shows the rejected draft with the reasons. Without an Anthropic key the template is used directly. `npm test` covers the scorer and the validator, including a planted fake number.
+Otherwise the page falls back to a template built from the same flags, and shows the rejected draft with the reasons. Without an Anthropic key the template is used directly.
+
+Cost controls: the LLM is only called on token pages and stamps (never for the hype list), identical inputs are cached for 30 minutes, there is a daily call cap (`LLM_DAILY_CAP`, default 300), and the default model is the small `claude-haiku-5-5`. Any API error falls back to the template. `npm test` covers the scorer and the validator, including a planted fake number.
 
 ## How Solana is used
 
@@ -105,6 +107,7 @@ npm run scan                # one autonomous pass: analyze trending tokens and s
 | `SKEPTIC_KEYPAIR` | for stamping | Base58 secret key, created by `npm run keygen` |
 | `SOLANA_RPC_URL`, `SOLANA_CLUSTER` | no | Default to devnet |
 | `ANTHROPIC_API_KEY` | no | Enables the LLM-written bear case (validated); template otherwise |
+| `ANTHROPIC_MODEL`, `LLM_DAILY_CAP` | no | Default `claude-haiku-5-5` and 300 calls a day |
 | `CRON_SECRET` | no | Protects `/api/cron` |
 
 `.env` is gitignored. No keys are in this repository or its history.

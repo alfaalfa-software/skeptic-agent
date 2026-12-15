@@ -34,7 +34,26 @@ Rules:
 - Never recommend buying, never predict a price, never say a token is safe.
 - Be direct and specific, like a sharp friend talking someone out of FOMO.`;
 
+// Cost controls for the optional LLM: identical inputs are cached, and there is a
+// daily cap on calls per server instance. Beyond the cap the template is used.
+const llmCache = new Map<string, { at: number; text: string }>();
+const LLM_CACHE_MS = 30 * 60_000;
+const DAILY_CAP = Number(process.env.LLM_DAILY_CAP ?? 300);
+let capDay = "";
+let callsToday = 0;
+
+function underCap(): boolean {
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== capDay) {
+    capDay = day;
+    callsToday = 0;
+  }
+  return callsToday < DAILY_CAP;
+}
+
 export async function writeNarrative(input: {
+  mint?: string;
+  useLlm?: boolean;
   symbol: string;
   score: number;
   band: Band;
@@ -48,32 +67,35 @@ export async function writeNarrative(input: {
 
   let draft: string | null = null;
   const key = process.env.ANTHROPIC_API_KEY;
-  if (key && flags.length > 0) {
-    try {
-      const client = new Anthropic({ apiKey: key });
-      const msg = await client.messages.create({
-        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
-        max_tokens: 600,
-        system: SYSTEM,
-        messages: [
-          {
-            role: "user",
-            content: JSON.stringify({
-              token: input.symbol,
-              skeptic_score: score,
-              band: input.band,
-              flags: flags.map((f) => ({ title: f.title, detail: f.detail, evidence: f.evidence })),
-              evidence: evidence.map((e) => ({ id: e.id, label: e.label, display: e.display })),
-            }),
-          },
-        ],
-      });
-      draft = msg.content
-        .map((b) => (b.type === "text" ? b.text : ""))
-        .join("")
-        .trim();
-    } catch (e) {
-      console.error("LLM narrative failed, using template:", (e as Error).message);
+  if (key && input.useLlm !== false && flags.length > 0) {
+    const prompt = JSON.stringify({
+      token: input.symbol,
+      skeptic_score: score,
+      band: input.band,
+      flags: flags.map((f) => ({ title: f.title, detail: f.detail, evidence: f.evidence })),
+      evidence: evidence.map((e) => ({ id: e.id, label: e.label, display: e.display })),
+    });
+    const hit = llmCache.get(prompt);
+    if (hit && Date.now() - hit.at < LLM_CACHE_MS) {
+      draft = hit.text;
+    } else if (underCap()) {
+      try {
+        callsToday++;
+        const client = new Anthropic({ apiKey: key });
+        const msg = await client.messages.create({
+          model: process.env.ANTHROPIC_MODEL || "claude-haiku-5-5",
+          max_tokens: 400,
+          system: SYSTEM,
+          messages: [{ role: "user", content: prompt }],
+        });
+        draft = msg.content
+          .map((b) => (b.type === "text" ? b.text : ""))
+          .join("")
+          .trim();
+        llmCache.set(prompt, { at: Date.now(), text: draft });
+      } catch (e) {
+        console.error("LLM narrative failed, using template:", (e as Error).message);
+      }
     }
   }
 

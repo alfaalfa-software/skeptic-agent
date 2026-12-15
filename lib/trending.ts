@@ -39,7 +39,7 @@ export async function trendingWithVerdicts(limit = 10): Promise<{ rows: Trending
       volume24h: num(a.volume_usd?.h24),
     };
     try {
-      return { ...base, report: await analyzeToken(mint), error: null };
+      return { ...base, report: await analyzeToken(mint, { useLlm: false }), error: null };
     } catch (e) {
       return { ...base, report: null, error: (e as Error).message };
     }

@@ -6,7 +6,10 @@ import { headlineFor, writeNarrative } from "./narrate.ts";
 import { scoreFacts } from "./score.ts";
 import type { Evidence, Facts, Holder, Report, Trader } from "./types.ts";
 
-export async function analyzeToken(mint: string, opts: { tamper?: boolean } = {}): Promise<Report> {
+export async function analyzeToken(
+  mint: string,
+  opts: { tamper?: boolean; useLlm?: boolean } = {}
+): Promise<Report> {
   const [info, pools, holders, traders] = await Promise.all([
     cg(endpoints.tokenInfo(mint)),
     cg(endpoints.tokenPools(mint)),
@@ -144,7 +147,7 @@ export async function analyzeToken(mint: string, opts: { tamper?: boolean } = {}
 
   const { flags, score, band } = scoreFacts(facts, (k) => byKey.get(k));
   const symbol = a.symbol ?? "this token";
-  const narrative = await writeNarrative({ symbol, score, band, flags, evidence, tamper: opts.tamper });
+  const narrative = await writeNarrative({ mint, symbol, score, band, flags, evidence, tamper: opts.tamper, useLlm: opts.useLlm ?? true });
 
   const report: Omit<Report, "hash"> = {
     version: "skeptic:v1",
