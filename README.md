@@ -27,7 +27,7 @@ Example stamp on Solana devnet: [memo transaction](https://explorer.solana.com/t
    - **Who's selling to you:** top traders by realized PnL (who already took profit) and top holders by unrealized gain (who your buy is exit liquidity for)
    - **What would change my mind:** falsifiable conditions, one per flag
    - **Weakest part of this bear case:** one honest line against itself
-   - **Grounding check:** shows whether the text passed the validator, and a demo link that plants a fake number so you can watch it get rejected
+   - **Grounding check:** shows whether the text passed the validator, and a button that plants a fake number so you can watch it get rejected
 3. **Receipts.** Every verdict is hashed (sha256 of the full report) and written to Solana devnet in a Memo transaction from the agent's own wallet: `skeptic:v1|<mint>|<score>|<price at call>|<sha256>`. The receipts page reads those memos straight back from chain (no database) and compares the price at the call with the price now.
 4. **Autonomous mode.** `/api/cron` scans trending pools, writes verdicts and stamps them without being asked. It runs daily on Vercel Cron, or on demand with `npm run scan`.
 

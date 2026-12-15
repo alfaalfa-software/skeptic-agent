@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { bandClass, Cited, GtAttribution, TokenImg } from "@/components/Bits";
+import PlantFake from "@/components/PlantFake";
 import StampButton from "@/components/StampButton";
 import { analyzeToken } from "@/lib/analyze.ts";
 import { citeDetail } from "@/lib/narrate.ts";
@@ -146,15 +147,14 @@ export default async function TokenPage({
             </ul>
           </>
         )}
+        {tamper !== "1" && <PlantFake mint={r.mint} />}
         <p className="note" style={{ marginBottom: 0 }}>
-          {tamper === "1" ? (
-            <Link href={`/token/${r.mint}`}>Back to the normal report</Link>
-          ) : (
+          {tamper === "1" && (
             <>
-              Demo: <Link href={`/token/${r.mint}?tamper=1`}>plant a fake number in the draft</Link> and watch the validator reject it.
+              <Link href={`/token/${r.mint}`}>Back to the normal report</Link> ·{" "}
             </>
-          )}{" "}
-          · <a href={`/api/token/${r.mint}`}>Evidence and report as JSON</a> · report sha256 <code>{r.hash.slice(0, 16)}…</code>
+          )}
+          <a href={`/api/token/${r.mint}`}>Evidence and report as JSON</a> · report sha256 <code>{r.hash.slice(0, 16)}…</code>
         </p>
       </div>
 
