@@ -6,6 +6,8 @@ Skeptic watches what is trending on Solana and argues the **bear case** for each
 
 Built for the CoinGecko x Superteam "Long Tail" hackathon, **AI Agents track**. Everything in this repo was written from 1 December 2026 onward.
 
+**Live app:** https://skeptic-agent.vercel.app
+
 **Target user:** a retail Solana trader about to FOMO into a trending token who wants the counter-argument in 30 seconds.
 
 | Today's hype, argued against | A bear case with cited evidence |
@@ -82,7 +84,7 @@ Cost controls: the LLM is only called on token pages and stamps (never for the h
 - **Onchain data on Solana:** every token, pool, holder and trader number is Solana onchain data from CoinGecko's `solana` network.
 - **Memo stamps:** the agent has its own keypair and signs one Memo-program transaction per verdict on **devnet**. The memo holds the mint, score, price at the call and the sha256 of the exact report.
 - **Receipts read from chain:** the receipts page calls `getSignaturesForAddress` on the agent wallet and parses the memos. The chain is the database.
-- **Verifiable reports:** stamped reports are saved as `receipts/<sha256>.json` (and served at `/api/report/<sha256>`). `sha256sum receipts/<hash>.json` reproduces the hash in the memo.
+- **Verifiable reports:** stamped reports are saved as `receipts/<sha256>.json` (and served at `/api/report/<sha256>`). `sha256sum receipts/<hash>.json` reproduces the hash in the memo. Reports stamped by the hosted app are kept in that server instance's memory (serverless disks are read-only), so the committed `receipts/` folder is the durable archive for scans run locally.
 
 ## Setup
 
