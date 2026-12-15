@@ -14,9 +14,15 @@ export function templateNarrative(flags: Flag[], evidence: Evidence[]): string {
     const cite = evidence.slice(0, 3).map((e) => `[${e.id}]`).join("");
     return `None of my bear-case rules fired on the data I fetched ${cite}. That is not a buy signal: it only means the obvious traps are not visible in this data.`;
   }
-  return flags
-    .map((f) => `${f.detail.replace(/\.$/, "")} ${f.evidence.map((id) => `[${id}]`).join("")}.`)
-    .join(" ");
+  return flags.map((f) => citeDetail(f.detail, f.evidence)).join(" ");
+}
+
+/** Puts the citations at the end of the first sentence (the one that carries the numbers). */
+export function citeDetail(detail: string, ids: string[]): string {
+  const cites = ids.map((id) => `[${id}]`).join("");
+  const m = detail.match(/^(.*?)\.(\s+.*)?$/s);
+  if (!m) return `${detail} ${cites}`;
+  return `${m[1]} ${cites}.${m[2] ?? ""}`;
 }
 
 export function headlineFor(band: Band, symbol: string, flags: Flag[]): string {

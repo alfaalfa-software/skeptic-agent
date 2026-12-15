@@ -2,6 +2,7 @@ import Link from "next/link";
 import { bandClass, Cited, GtAttribution, TokenImg } from "@/components/Bits";
 import StampButton from "@/components/StampButton";
 import { analyzeToken } from "@/lib/analyze.ts";
+import { citeDetail } from "@/lib/narrate.ts";
 import { pct, shortAddr, usd } from "@/lib/format.ts";
 import { CLUSTER } from "@/lib/solana.ts";
 import { MINT_RE } from "@/lib/stamping.ts";
@@ -88,7 +89,7 @@ export default async function TokenPage({
             <div>
               <b>{f.title}</b>
               <p>
-                <Cited text={`${f.detail} ${f.evidence.map((id) => `[${id}]`).join("")}`} />
+                <Cited text={citeDetail(f.detail, f.evidence)} />
               </p>
               <small>Rule: {f.threshold}</small>
             </div>

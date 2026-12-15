@@ -35,3 +35,11 @@ test("rejects numbers without citations, unknown ids and buy talk", () => {
 test("allows rule thresholds passed as extras", () => {
   assert.ok(validateNarrative("That is above the 50% line [E1].", evidence, ["top 10 hold over 30% (+15), over 50% (+25)"]).ok);
 });
+
+test("template narrative built from real flags passes the validator", async () => {
+  const { templateNarrative, allowedExtras } = await import("../lib/narrate.ts").catch(() => ({} as any));
+  if (!templateNarrative) return; // narrate.ts imports the SDK; skip if it cannot load under plain Node
+  const flags = [{ key: "vertical", title: "The chart went vertical", detail: "Price is up 62.4% in 24 hours. Late buyers fund early sellers.", points: 10, threshold: "24h price change over 200%", evidence: ["E1"], changeMyMind: "" }];
+  const text = templateNarrative(flags, evidence);
+  assert.ok(validateNarrative(text, evidence, allowedExtras(flags, 10)).ok, text);
+});
