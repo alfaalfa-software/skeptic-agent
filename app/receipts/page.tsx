@@ -3,6 +3,7 @@ import { GtAttribution } from "@/components/Bits";
 import { cg, endpoints } from "@/lib/coingecko.ts";
 import { num, pct, price, shortAddr } from "@/lib/format.ts";
 import { bandFor } from "@/lib/score.ts";
+import { loadReport } from "@/lib/store.ts";
 import { agentAddress, agentBalanceSol, CLUSTER, explorerAddress, explorerTx, readReceipts } from "@/lib/solana.ts";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function Receipts() {
   const rows = receipts.map((r) => {
     const cur = num(now[r.mint]);
     const change = r.priceUsd && cur !== null ? ((cur - r.priceUsd) / r.priceUsd) * 100 : null;
-    return { ...r, cur, change, band: bandFor(r.score) };
+    return { ...r, cur, change, band: bandFor(r.score), symbol: loadReport(r.hash)?.symbol ?? null };
   });
   const warned = rows.filter((r) => r.score >= 30 && r.change !== null);
   const fell = warned.filter((r) => (r.change ?? 0) < 0).length;
@@ -93,7 +94,7 @@ export default async function Receipts() {
                 <tr key={r.signature}>
                   <td className="mono">{r.time ? r.time.slice(0, 16).replace("T", " ") : "?"}</td>
                   <td className="mono">
-                    <Link href={`/token/${r.mint}`}>{shortAddr(r.mint)}</Link>
+                    <Link href={`/token/${r.mint}`}>{r.symbol ?? shortAddr(r.mint)}</Link>
                   </td>
                   <td className="r mono">
                     {r.score} <span className="note">{r.band}</span>

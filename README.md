@@ -8,7 +8,13 @@ Built for the CoinGecko x Superteam "Long Tail" hackathon, **AI Agents track**. 
 
 **Target user:** a retail Solana trader about to FOMO into a trending token who wants the counter-argument in 30 seconds.
 
-<!-- SCREENSHOTS -->
+| Today's hype, argued against | A bear case with cited evidence |
+|---|---|
+| ![Home: trending Solana tokens with Skeptic scores](docs/home.jpg) | ![Token page: verdict, score and red flags with evidence citations](docs/token.jpg) |
+| **Who's selling to you, and the validator rejecting a planted number** | **Receipts read back from Solana devnet** |
+| ![Top traders and holders, and the grounding check rejecting a fake 87.3% figure](docs/grounding.jpg) | ![Receipts: stamped calls with price at call vs now](docs/receipts.jpg) |
+
+Example stamp on Solana devnet: [memo transaction](https://explorer.solana.com/tx/23t8jwTBKhkeTDiCkvTX5TdTGj3FD66zjEmvqa3EETqTshmQ4hr798PCRfuhKyDsWMCGGB945FKcYnZgYzMtD2oa?cluster=devnet) from the agent wallet [`8RX2ohwvPiWESdS46ZxDuyzCe3yqwAwNLZ1PYenzSA2v`](https://explorer.solana.com/address/8RX2ohwvPiWESdS46ZxDuyzCe3yqwAwNLZ1PYenzSA2v?cluster=devnet). Its report is [`receipts/d37420c8….json`](receipts/d37420c8d904d84c6a68773b5acee0ab75f75d28aefaec0b310545ec647804aa.json); `sha256sum` of that file equals the hash in the memo.
 
 ## What it does
 
